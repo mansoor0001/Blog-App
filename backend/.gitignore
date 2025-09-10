@@ -1,0 +1,72 @@
+# Node modules
+/node_modules
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.* 
+
+# Build output (for TypeScript or bundlers like Webpack)
+dist/
+build/
+
+# OS/system files
+.DS_Store
+Thumbs.db
+
+# IDE/editor configs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Testing coverage
+coverage/
+
+# PM2 process logs (optional)
+pids
+*.pid
+*.seed
+
+# Optional: database files (e.g., SQLite, local dev DBs)
+*.sqlite
+*.db
+*.db-journal
+
+# Optional: Docker
+docker-compose.override.yml
+
+# Optional: custom output folders
+out/
+
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,56 @@
+import React, { use, useEffect, useState } from 'react'
+
+function BlogDetails({ singleBlog }) {
+
+  return (
+    <>
+      <div className=''>
+        <div>
+          {
+            singleBlog ?
+              <div className=''>
+                <div className='flex flex-col items-center mt-20 space-y-2 text-sm'>
+                  <div className='text-xs text-purple-600'>Published on {new Date(singleBlog.createdAt).toLocaleDateString('en-US', {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                  })}</div>
+
+                  <h1
+                    className='text-2xl w-[70%] text-center  font-semibold md:w-[400px] md:text-4xl '>
+                    {singleBlog?.title}
+                  </h1>
+
+                  <h3 className='text-sm text-gray-700'>
+                    {singleBlog?.subtitle}
+                  </h3>
+
+                  <h5 className='bg-purple-50 text-sm text-purple-600 rounded-full px-4 py-1 border-1 border-gray-300'>
+                    {singleBlog?.author?.email}
+                  </h5>
+
+                  <img
+                    src={singleBlog?.thumbnail}
+                    alt="thumbnail"
+                    className='rounded-xl mt-5'
+                    style={{ width: "80%", }}
+                  />
+                  <div
+                    className="prose prose-lg max-w-none mt-6 bg-red500 w-[80%] text-sm"
+                    dangerouslySetInnerHTML={{ __html: singleBlog?.description }}
+                  ></div>
+                </div>
+              </div>
+              :
+              <div className='h-[80vh] flex justify-center items-center'>
+                <div className='h-10 w-10 rounded-full border-[3px] border-t-white animate-[spin_0.7s_linear_infinite]'>
+                </div>
+              </div>
+          }
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default BlogDetails

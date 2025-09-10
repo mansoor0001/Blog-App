@@ -1,0 +1,23 @@
+#home {
+    background: linear-gradient(135deg, #ffffff, #f5f3ff, #faf5ff);
+}
+
+
+th {
+    text-align: start;
+    padding: 10px 20px;
+}
+
+td {
+    padding: 12px 20px;
+}
+
+#action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#scroll::-webkit-scrollbar {
+    scrollbar-width: none;
+}

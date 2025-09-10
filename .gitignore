@@ -1,0 +1,62 @@
+# ========================
+# 🔧 BACKEND IGNORE
+# ========================
+backend/node_modules/
+backend/.env
+backend/.env.* 
+backend/dist/
+backend/build/
+backend/coverage/
+backend/logs/
+backend/*.log
+backend/*.pid
+backend/*.seed
+backend/*.db
+backend/*.sqlite
+
+# ========================
+# 🌐 FRONTEND IGNORE
+# ========================
+frontend/node_modules/
+frontend/.env
+frontend/.env.* 
+frontend/build/
+frontend/dist/
+frontend/.DS_Store
+frontend/coverage/
+
+# ========================
+# 🛠 GENERAL / OS FILES
+# ========================
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ========================
+# 💻 IDE / EDITOR FILES
+# ========================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ========================
+# 🐳 DOCKER (if using)
+# ========================
+.docker/
+docker-compose.override.yml
+
+# ========================
+# 🔒 SSL / AUTH FILES
+# ========================
+*.pem
+*.key
+
+# ========================
+# 🎯 OUTPUT / CUSTOM
+# ========================
+out/
+*.local
