@@ -57,7 +57,7 @@ function Comments() {
     setFilter((prev) => (prev === "unapproved" ? "all" : "unapproved"));
   }
 
-const filteredComments = allComments.filter((comment) => {
+  const filteredComments = allComments.filter((comment) => {
     if (filter === 'approved') return comment?.isApprove === true;
     if (filter === 'unapproved') return comment?.isApprove === false;
     return true;
@@ -120,8 +120,17 @@ const filteredComments = allComments.filter((comment) => {
                         <span> : {comment?.comment}</span>
                       </span>
                     </td>
-                    {/* <td>{new Date(blog?.createdAt)?.toLocaleDateString()}</td> */}
-                    <td className='text-start h-[50px]'>5/28/25</td>
+                    <td className='text-start h-[50px]'>
+                      {
+
+                        new Date(comment?.createdAt).toLocaleDateString('en-US', {
+                          weekday: "short",
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric"
+                        }).replaceAll("/", "-").replaceAll(",", "")
+                      }
+                    </td>
                     <td style={{ "width": "140px" }}>
                       {comment?.isApprove ?
                         <span

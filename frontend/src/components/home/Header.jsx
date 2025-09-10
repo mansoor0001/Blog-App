@@ -8,13 +8,8 @@ import toast from 'react-hot-toast';
 function Header({ title }) {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
-  console.log("title :", title);
-
-
 
   const handleUser = () => {
-
-    
     if (!title && user) {
       navigate("/admin/dashboard");
     }
