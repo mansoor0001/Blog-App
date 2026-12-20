@@ -1,26 +1,24 @@
-import axios from "axios";
+
+import api from "./api";
 import toast from "react-hot-toast";
 
 export const deleteComment = async (commentId) => {
-    try {
-        console.log("CommentId : ",commentId);
-        
-        const API_URL = "http://localhost:8000/api";
-        const config = {
-            headers: {
-                "Content-Type": "Application/json"
-            }
-        }
-        const { data } = await axios.post(`${API_URL}/comment/delete`, { commentId }, config);
-        if(data) {
-            toast.success("Comment deleted Successfully");
-        }
-        console.log(data);
+  try {
+    const { data } = await api.post("/comment/delete", {
+      commentId,
+    });
 
-
-    } catch (error) {
-        toast.error("Something went wrong, please try again later");
-        console.log("Something went wrong at deleting comment at deleteComment.js :", error);
-
+    if (data) {
+      toast.success("Comment deleted successfully");
     }
-}
+
+    return data;
+  } catch (error) {
+    console.error("Error deleting comment:", error);
+    toast.error(
+      error?.response?.data?.message ||
+      "Unable to delete comment."
+    );
+    return null;
+  }
+};

@@ -1,14 +1,26 @@
-import axios from "axios";
-import toast from "react-hot-toast";
 
-export const getComments = async (id) => {
-    const API_URL = "http://localhost:8000/api";
+import api from "./api";
 
-    try {
-        const { data } = await axios.get(`${API_URL}/comment/all`);
-        if(data) return data?.allComments;
-    } catch (error) {
-        console.log("Something went wrong at getCommentsById :", error);
-
+export const getComments = async (accessToken) => {
+  try {
+    if (!accessToken) {
+      console.error("Access token missing. Cannot fetch comments.");
+      return [];
     }
-}
+
+    const { data } = await api.get("/comment/all", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    return data?.allComments || [];
+  } catch (error) {
+    console.error(
+      "Error fetching comments:",
+      error.response?.data || error.message
+    );
+
+    return [];
+  }
+};

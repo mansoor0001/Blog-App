@@ -12,6 +12,7 @@ import Comments from './components/admin/comments/Comments'
 import AddBlog from './components/admin/addblogs/AddBlog'
 import { useAuth } from './context/authcontext/AuthProvider'
 import PrivateRoute from './components/auth/PrivateRoute'
+import PublicRoute from './components/auth/PublicRoute'
 
 function App() {
   const { user } = useAuth();
@@ -21,7 +22,10 @@ function App() {
         <Route path='/' element={<Home />} />
         <Route path="/blog/:id" element={<SingleBlog />} />
         <Route path='/comment/all/:id' element={<AllComments />} />
-        <Route path='/admin/login' element={<Login />} />
+        <Route element={<PublicRoute />}>
+          <Route path="/admin/login" element={<Login />} />
+        </Route>
+
 
         <Route path='/admin' element={<PrivateRoute />}>
           <Route element={<AdminPanel />}>
@@ -29,7 +33,7 @@ function App() {
             <Route path='addblogs' element={<AddBlog />} />
             <Route path='bloglists' element={<BlogList />} />
             <Route path='comments' element={<Comments />} />
-          </Route> : <Route path='/admin/login' element={<Login />} />
+          </Route>
         </Route>
 
 

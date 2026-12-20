@@ -1,34 +1,38 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { AuthContext } from './AuthContext'
-import { useNavigate } from 'react-router-dom';
+
+import React, { useContext, useState } from "react";
+import { AuthContext } from "./AuthContext";
 
 function AuthProvider({ children }) {
-    const [user, setUser] = useState();
-    const navigate = useNavigate();
+  const [user, setUserState] = useState(() => {
+    try {
+      const userDetails = localStorage.getItem("user");
+      return userDetails ? JSON.parse(userDetails) : null;
+    } catch (error) {
+      console.error("Error reading user data:", error);
+      localStorage.removeItem("user");
+      return null;
+    }
+  });
 
-    useEffect(() => {
-        const fetchUser = () => {
-            const userDetails = JSON.parse(localStorage.getItem("user"));
-            if (userDetails) {
-                setUser(userDetails);
-            }
+  const setUser = (userDetails) => {
+    if (userDetails?.access) {
+      localStorage.setItem("user", JSON.stringify(userDetails));
+      setUserState(userDetails);
+    } else {
+      localStorage.removeItem("user");
+      setUserState(null);
+    }
+  };
 
-        }
-        fetchUser();
-    }, [])
-
-
-    return (
-        <>
-            <AuthContext.Provider value={{ user, setUser }}>
-                {children}
-            </AuthContext.Provider>
-        </>
-    )
+  return (
+    <AuthContext.Provider value={{ user, setUser }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => {
-    return useContext(AuthContext);
-}
+  return useContext(AuthContext);
+};
 
-export default AuthProvider
+export default AuthProvider;
