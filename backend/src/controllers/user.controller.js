@@ -1,122 +1,100 @@
-import { User } from "../models/user.model.js";
 
+import { User } from "../models/user.model.js";
 
 const options = {
     httpOnly: true,
-    secure: true
-}
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict"
+};
 
 export const userLogin = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        let { email, password } = req.body;
 
-        if ([email, password].some((field) => field.trim() === "")) {
-            return res.status(404).json({
-                message: "All fields are mandatory to fill",
-                success: false
-            })
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter both your email address and password to continue."
+            });
         }
 
-        /////////////////////////  existed user code ///////////////////////////////////////
+        email = email.trim().toLowerCase();
+        password = password.trim();
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Your password must be at least 8 characters long."
+            });
+        }
 
         let user = await User.findOne({ email });
-        // if(user){
 
-            if (!user) {
-                return res.status(404).json({
-                message: "User is not admin, please login with admin email"
-            })
+        if (user) {
+            const isPasswordValid = await user.isPasswordValid(password);
+
+            if (!isPasswordValid) {
+                return res.status(401).json({
+                    success: false,
+                    message: "The password you entered is incorrect. Please try again."
+                });
+            }
+
+        } else {
+            // New user: automatically create account
+            user = await User.create({
+                email,
+                password
+            });
         }
 
-        const isPasswordValid = await user.isPasswordValid(password);
-        if (!isPasswordValid) {
-            return res.status(404).json({
-                message: "Password incorrect",
-                success: false
-            })
-        }
-        
-        let access = await user.generateAccessToken();
-        return res
-        .status(200)
-        .cookie("accessToken", access, options)
-        .json({
-            user,
-            access,
-            message: "LoggedIn Successfully",
-            success: true
-        })
-    // }-
-        ///////////////////////////////////////// existed user code ends here /////////////////////////////
+        // Generate access token
+        const access = await user.generateAccessToken();
 
-
-        ////////////////////////////////////////// new user code //////////////////////////////////
-        //  user = await User.create({
-        //     email,
-        //     password
-        // })
-
-        // if (!user) {
-        //     return res.status(404).json({
-        //         message: "Unable to login, please try again later",
-        //         success: false
-        //     })
-        // };
-        // user = await User.findById(user._id).select("-password");
-        // if (!user) {
-        //     return res.status(404).json({
-        //         message: "user not found, please try again later",
-        //         success: false
-        //     })
-        // };
-        // let access = await user.generateAccessToken();
-
-        // return res
-        //     .status(201)
-        //     .cookie("accessToken", access, options)
-        //     .json({
-        //         user,
-        //         access,
-        //         message: "Loggedin Successfully",
-        //         success: true
-        //     })
-
-        ////////////////////////////// create new user code ends here ///////////////////////////////////////////////
-    } catch (error) {
-        console.log("Something went wrong at user.controller.js at login :", error);
-
-        return res.status(404).json({
-            message: "Internal server failure",
-            success: false
-        })
-
-    }
-}
-
-export const userLogout = async (req, res) => {
-    try {
-        if (!req.user) {
-            return res.status(404).json({
-                message: "User not loggedin, please login",
-                success: false
-            })
-        }
+        // Never send password to frontend
+        const safeUser = {
+            _id: user._id,
+            email: user.email
+        };
 
         return res
             .status(200)
-            .clearCookie("accessToken", options)
+            .cookie("accessToken", access, options)
             .json({
-                message: "User loggedout successfully",
-                success: true
-            })
+                success: true,
+                user: safeUser,
+                access,
+                message: "Welcome! You have successfully logged in."
+            });
 
     } catch (error) {
-        console.log("Something went wrong at user.controller.js at logout :", error);
+        console.error("Login error:", error);
 
-        return res.status(404).json({
-            message: "Internal server failure",
-            success: false
-        })
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email address already exists. Please log in."
+            });
+        }
 
+        return res.status(500).json({
+            success: false,
+            message: "We couldn't process your login request due to a server error. Please try again later."
+        });
     }
-}
+};
+
+export const userLogout = async (req, res) => {
+    return res
+        .status(200)
+        .clearCookie("accessToken", options)
+        .json({
+            success: true,
+            message: "You have been logged out successfully. See you again soon!"
+        });
+};

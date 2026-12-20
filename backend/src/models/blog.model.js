@@ -32,6 +32,6 @@ const blogSchema = new Schema({
         type: Boolean,
         default: false
     }
-}, { timestamps: true })
+}, { timestamps: true });
 
 export const Blog = mongoose.model("Blog", blogSchema);

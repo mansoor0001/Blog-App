@@ -12,8 +12,9 @@ const commentSchema = new Schema({
         trim: true
     },
     blog: {
-        type: mongoose.Types.ObjectId,
-        ref: "Blog"
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Blog",
+        required: true
     },
     isApprove: {
         type: Boolean,
@@ -21,9 +22,8 @@ const commentSchema = new Schema({
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
+        ref: "User"
     }
-
-},{timestamps : true})
+}, { timestamps: true });
 
 export const Comment = mongoose.model("Comment", commentSchema);

@@ -70,3 +70,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+node_modules/
+.env
+.env.*
+!.env.example
+
+tmp/
+public/upload/
+
+.DS_Store
+npm-debug.log*

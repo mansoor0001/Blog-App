@@ -1,61 +1,56 @@
+
 import { Blog } from "../models/blog.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import main from "../utils/generate.js";
 
 export const createBlog = async (req, res) => {
     try {
-        const { title, subtitle, description, category, publish } = req.body;
-        const author = req.user;
+        const {
+            title,
+            subtitle,
+            description,
+            category,
+            publish
+        } = req.body;
 
+        const author = req.user._id;
 
-        if ([title, subtitle, description, category, publish, author.toString()].some((field) => field.trim() === "")) {
-            return res.status(404).json({
-                message: "All fields are mandatory to fill",
-                success: false
-            })
-        };
+        let thumbnailUrl = "";
 
-        const thumbnail = req?.file;
-        if (!thumbnail) {
-            return res.status(404).json({
-                message: "Thumbnail is mandatory, please upload a thumbnail",
-                success: false
-            })
-        };
+        if (req.file?.path) {
+            const upload = await uploadOnCloudinary(req.file.path);
+            thumbnailUrl = upload?.url || upload?.secure_url || "";
+        }
 
-        const upload = await uploadOnCloudinary(thumbnail?.path);
-
-        const createBlog = await Blog.create({
+        const createdBlog = await Blog.create({
             author,
             title,
             subtitle,
             description,
             category,
-            publish,
-            thumbnail: upload?.url
-        })
-        // console.log("createBlog :",createBlog);
+            publish: publish === "true" || publish === true,
+            thumbnail: thumbnailUrl
+        });
 
-        if (!createBlog) {
-            return res.status(404).json({
-                message: "Failed to create, please try again later",
-                success: false
-            })
-        }
+        // Populate author details
+        const populatedBlog = await Blog.findById(createdBlog._id)
+            .populate("author");
 
         return res.status(201).json({
-            message: "Blog successfully created",
-            success: true
-        })
+            success: true,
+            message: "Your blog has been created successfully.",
+            blog: populatedBlog
+        });
 
     } catch (error) {
-        console.log("Something went wrong at user.controller.js at blog.controller.js at createBlog :", error);
-        return res.status(404).json({
-            message: "Internal server failure",
-            success: false
-        })
+        console.error("Create blog error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to create your blog. Please try again later."
+        });
     }
-}
+};
 
 export const deleteBlog = async (req, res) => {
     try {
@@ -66,7 +61,7 @@ export const deleteBlog = async (req, res) => {
             return res
                 .status(404)
                 .json({
-                    message: "Failed to delete the blog, please try again later",
+                    message: "The requested blog was not found. Please check the blog ID and try again.",
                     success: false
                 });
         }
@@ -74,18 +69,18 @@ export const deleteBlog = async (req, res) => {
         return res
             .status(200)
             .json({
-                message: "Blog deleted successfully",
+                message: "Your blog has been deleted successfully.",
                 success: true
             });
 
     } catch (error) {
-        console.log("Something went wrong blog.controller.js at deleteBlog :", error);
-        return res.status(404).json({
-            message: "Internal server failure",
+        console.log("Something went wrong in blog.controller.js at deleteBlog:", error);
+        return res.status(500).json({
+            message: "Unable to delete the blog due to a server error. Please try again later.",
             success: false
-        })
+        });
     }
-}
+};
 
 export const getBlogById = async (req, res) => {
     try {
@@ -97,7 +92,7 @@ export const getBlogById = async (req, res) => {
             return res
                 .status(404)
                 .json({
-                    message: "Blog not found, please try again later",
+                    message: "The requested blog could not be found.",
                     success: false
                 });
         }
@@ -106,40 +101,41 @@ export const getBlogById = async (req, res) => {
             .status(200)
             .json({
                 blog,
-                message: "Blog fetched successfylly",
+                message: "Blog details retrieved successfully.",
                 success: true
             });
     } catch (error) {
-        console.log("Something went wrong at blog.controller.js at blogById :", error);
-        return res.status(404).json({
-            message: "Internal server failure",
+        console.log("Something went wrong in blog.controller.js at blogById:", error);
+        return res.status(500).json({
+            message: "Unable to retrieve the blog due to a server error.",
             success: false
-        })
+        });
     }
-}
+};
 
 export const getAllBlogs = async (req, res) => {
     try {
         const blogs = await Blog.find().populate("author");
         if (!blogs) {
             return res.status(404).json({
-                message: "Unable to fetch the blogs",
+                message: "No blogs could be retrieved. Please try again later.",
                 success: false
-            })
+            });
         }
+
         return res.status(200).json({
             blogs,
-            message: "Blogs fetehed successfully",
+            message: "All blogs have been retrieved successfully.",
             success: true
         });
     } catch (error) {
-        console.log("Something went wrong at blog.controller.js at getAllBlogs :", error);
-        return res.status(404).json({
-            message: "Internal server failure",
+        console.log("Something went wrong in blog.controller.js at getAllBlogs:", error);
+        return res.status(500).json({
+            message: "Unable to retrieve blogs due to a server error. Please try again later.",
             success: false
-        })
+        });
     }
-}
+};
 
 export const handlePublish = async (req, res) => {
     try {
@@ -147,7 +143,7 @@ export const handlePublish = async (req, res) => {
 
         if (!blogId || typeof status !== 'boolean') {
             return res.status(400).json({
-                message: "Invalid input: 'blogId' and 'status' are required",
+                message: "Invalid request. Please provide a valid blog ID and publication status.",
                 success: false
             });
         }
@@ -160,13 +156,13 @@ export const handlePublish = async (req, res) => {
 
         if (!updatedBlog) {
             return res.status(404).json({
-                message: "Blog not found",
+                message: "The requested blog was not found and could not be updated.",
                 success: false
             });
         }
 
         return res.status(200).json({
-            message: `Blog has been ${status ? 'published' : 'unpublished'} successfully`,
+            message: `Your blog has been ${status ? 'published' : 'unpublished'} successfully.`,
             blog: updatedBlog,
             success: true
         });
@@ -174,34 +170,43 @@ export const handlePublish = async (req, res) => {
     } catch (error) {
         console.error("Something went wrong in blog.controller.js at handlePublish:", error);
         return res.status(500).json({
-            message: "Internal server error",
+            message: "Unable to update the blog's publication status. Please try again later.",
             success: false
         });
     }
 };
 
+import generateBlog from "../utils/generate.js";
 
 export const handleGenerate = async (req, res) => {
     try {
-        const { title } = req.body;
-        
-        const content = await main(title);
-        if (!content) {
-            return res.status(404).json({
-                message: "Failed to generate the content",
-                success: false
-            })
+        const { title, subtitle, category } = req.body;
+
+        if (!title || !title.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a blog title before generating content."
+            });
         }
-        return res.status(202).json({
+
+        const content = await generateBlog({
+            title,
+            subtitle,
+            category
+        });
+
+        return res.status(200).json({
+            success: true,
             content,
-            message: "Text created successfully with AI",
-            success: true
-        })
+            message: "Your blog content has been generated successfully."
+        });
+
     } catch (error) {
-        console.error("Something went wrong in blog.controller.js at handlePublish:", error);
+        console.error("AI blog generation error:", error);
+
         return res.status(500).json({
-            message: "Internal server error",
-            success: false
+            success: false,
+            message: "Unable to generate blog content at the moment. Please try again later."
         });
     }
-}
+};
